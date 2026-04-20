@@ -1,0 +1,21 @@
+name: clv_retention
+version: '1.0.0'
+config-version: 2
+
+profile: clv_retention
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  clv_retention:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

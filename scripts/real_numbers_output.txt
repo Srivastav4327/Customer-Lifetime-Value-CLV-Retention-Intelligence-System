@@ -1,0 +1,478 @@
+﻿=== LIVE KPIs ===
+  total: 500
+  total_rev: 1224153.0
+  aov: 1442.05
+  avg_ord: 1.67
+  high_pct: 63.6
+  med_pct: 4.4
+  low_pct: 1.2
+  inact_pct: 30.8
+  total_refunded: 333469.0
+  avg_lifespan: 102.0
+  churn_rate: 65.8
+  avg_churn_score: 0.6571
+  high_crit_risk: 324
+  churn_tier_dist: {'Critical Risk': np.int64(298), 'Low Risk': np.int64(142), 'Moderate Risk': np.int64(34), 'High Risk': np.int64(26)}
+
+=== REFERRAL REVENUE ===
+referral_source  customers  revenue
+       Referral         78 198046.0
+       Facebook         67 182002.0
+       LinkedIn         61 180139.0
+        Organic         74 179948.0
+          Email         81 179084.0
+         TikTok         70 176919.0
+     Google Ads         69 128015.0
+
+=== COUNTRY REVENUE ===
+country  revenue
+     CA 228692.0
+     IN 201300.0
+     AU 179684.0
+     UK 163382.0
+     US 157089.0
+     FR 152881.0
+     DE 141125.0
+
+=== ISSUE TYPES ===
+    issue_type  cnt
+       billing  113
+      shipping  100
+account_access   91
+         other   83
+refund_request   82
+product_defect   79
+
+=== PLAN TYPE ===
+ plan_type  cnt
+    no_sub  183
+      free   85
+enterprise   81
+       pro   76
+     basic   75
+
+=== ACQUISITION CHANNEL ===
+acquisition_channel  customers  revenue
+          Affiliate        100 270392.0
+          Instagram         97 253391.0
+              Email         94 226776.0
+         Google Ads         54 146688.0
+           Facebook         62 135742.0
+        Organic SEO         57 122157.0
+           LinkedIn         23  39050.0
+             TikTok         13  29957.0
+
+=== CLV SEGMENT ===
+ clv_segment  cnt
+  High Value  318
+    Inactive  154
+Medium Value   22
+   Low Value    6
+
+=== CHURN RISK BAND ===
+churn_risk_band  cnt
+ Very High Risk  494
+       Low Risk    3
+      High Risk    3
+
+=== ENGAGEMENT TREND ===
+    trend  cnt
+Improving   62
+Declining   57
+   Stable    9
+
+=== MONTHLY REVENUE (all months) ===
+  month  revenue  orders
+2021-03   8952.0       5
+2021-04  14404.0       7
+2021-05  23179.0      10
+2021-06  34290.0      16
+2021-07  24846.0      13
+2021-08  35552.0      15
+2021-09  24998.0      16
+2021-10  46058.0      19
+2021-11  31213.0      19
+2021-12  43675.0      20
+2022-01  53878.0      26
+2022-02  31316.0      18
+2022-03  45167.0      23
+2022-04  52477.0      25
+2022-05  28587.0      14
+2022-06  25498.0      17
+2022-07  54086.0      29
+2022-08  41391.0      25
+2022-09  41252.0      23
+2022-10  26747.0      19
+2022-11  25257.0      14
+2022-12  29294.0      15
+2023-01  36915.0      22
+2023-02  37001.0      18
+2023-03  47566.0      21
+2023-04  52163.0      27
+2023-05  30968.0      17
+2023-06  32218.0      19
+2023-07  43049.0      22
+2023-08  42181.0      20
+2023-09  28728.0      16
+2023-10  37826.0      19
+2023-11  64435.0      32
+2023-12  31499.0      24
+2024-01  33360.0      21
+2024-02  41804.0      25
+2024-03  43531.0      27
+2024-04  30550.0      16
+2024-05  31577.0      18
+2024-06  24951.0      13
+2024-07  29309.0      12
+2024-08  15453.0      11
+2024-09   9736.0       6
+2024-10  14421.0       7
+2024-11  10844.0       7
+2024-12  12182.0       6
+2025-01   3757.0       2
+2025-02   2252.0       1
+2025-03   1262.0       2
+2025-04   4712.0       3
+2025-06   6943.0       5
+2025-07   1122.0       1
+2025-08   1127.0       1
+2025-09    150.0       1
+2025-10    599.0       1
+2026-01   3490.0       1
+2026-02   4528.0       1
+2026-04    843.0       1
+2026-05   1350.0       1
+2026-07   1103.0       1
+
+=== RFM SCORE DISTRIBUTIONS ===
+Recency:
+ recency_score  cnt
+             1  100
+             2  100
+             3  100
+             4  100
+             5  100
+Frequency:
+ frequency_score  cnt
+               1  100
+               2  100
+               3  100
+               4  100
+               5  100
+Monetary:
+ monetary_score  cnt
+              1  100
+              2  100
+              3  100
+              4  100
+              5  100
+
+=== FEATURE IMPORTANCE (top 12) ===
+            feature  importance
+python : Traceback (most 
+recent call last):
+At line:1 char:1
++ python scripts/get_real
+_numbers.py 2>&1 | 
+Out-File -FilePath 
+scripts/ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+    + CategoryInfo       
+       : NotSpecified:   
+  (Traceback (most rec   
+ ent call last)::Stri    
+ng) [], RemoteExcept    
+ion
+    + FullyQualifiedErro 
+   rId : NativeCommandE  
+  rror
+ 
+      plan_type_enc    0.255831
+        monthly_fee    0.056658
+    avg_order_value    0.048043
+     days_per_order    0.046112
+revenue_per_session    0.045521
+       refund_ratio    0.045500
+      checkout_rate    0.044196
+     total_sessions    0.041084
+        country_enc    0.040960
+      age_group_enc    0.040269
+   login_error_rate    0.039658
+       ticket_count    0.038914
+
+=== MODEL METRICS ===
+{
+  "model_type": "XGBoost",
+  "roc_auc": 0.7839,
+  "accuracy": 0.69,
+  "precision_churn": 0.7869,
+  "recall_churn": 0.7273,
+  "f1_churn": 0.7559,
+  "train_size": 400,
+  "test_size": 100,
+  "features_used": 19,
+  "scored_at": "2026-04-14T11:59:24.314309"
+}
+  File "E:\Analytics Proj
+ect\PROJNEW\scripts\get_r
+eal_numbers.py", line 
+134, in <module>
+    print("\n\u2705 
+Done")
+    ~~~~~^^^^^^^^^^^^^
+  File "C:\Users\srisr\an
+aconda3\Lib\encodings\cp1
+252.py", line 19, in 
+encode
+    return codecs.charmap
+_encode(input,self.errors
+,encoding_table)[0]
+           ~~~~~~~~~~~~~~
+~~~~~~~^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 
+'charmap' codec can't 
+encode character 
+'\u2705' in position 2: 
+character maps to 
+<undefined>
+=== LIVE KPIs ===
+  total: 500
+  total_rev: 1224153.0
+  aov: 1442.05
+  avg_ord: 1.67
+  high_pct: 63.6
+  med_pct: 4.4
+  low_pct: 1.2
+  inact_pct: 30.8
+  total_refunded: 333469.0
+  avg_lifespan: 102.0
+  churn_rate: 65.8
+  avg_churn_score: 0.6571
+  high_crit_risk: 324
+  churn_tier_dist: {'Critical Risk': np.int64(298), 'Low Risk': np.int64(142), 'Moderate Risk': np.int64(34), 'High Risk': np.int64(26)}
+
+=== REFERRAL REVENUE ===
+referral_source  customers  revenue
+       Referral         78 198046.0
+       Facebook         67 182002.0
+       LinkedIn         61 180139.0
+        Organic         74 179948.0
+          Email         81 179084.0
+         TikTok         70 176919.0
+     Google Ads         69 128015.0
+
+=== COUNTRY REVENUE ===
+country  revenue
+     CA 228692.0
+     IN 201300.0
+     AU 179684.0
+     UK 163382.0
+     US 157089.0
+     FR 152881.0
+     DE 141125.0
+
+=== ISSUE TYPES ===
+    issue_type  cnt
+       billing  113
+      shipping  100
+account_access   91
+         other   83
+refund_request   82
+product_defect   79
+
+=== PLAN TYPE ===
+ plan_type  cnt
+    no_sub  183
+      free   85
+enterprise   81
+       pro   76
+     basic   75
+
+=== ACQUISITION CHANNEL ===
+acquisition_channel  customers  revenue
+          Affiliate        100 270392.0
+          Instagram         97 253391.0
+              Email         94 226776.0
+         Google Ads         54 146688.0
+           Facebook         62 135742.0
+        Organic SEO         57 122157.0
+           LinkedIn         23  39050.0
+             TikTok         13  29957.0
+
+=== CLV SEGMENT ===
+ clv_segment  cnt
+  High Value  318
+    Inactive  154
+Medium Value   22
+   Low Value    6
+
+=== CHURN RISK BAND ===
+churn_risk_band  cnt
+ Very High Risk  494
+       Low Risk    3
+      High Risk    3
+
+=== ENGAGEMENT TREND ===
+    trend  cnt
+Improving   62
+Declining   57
+   Stable    9
+
+=== MONTHLY REVENUE (all months) ===
+  month  revenue  orders
+2021-03   8952.0       5
+2021-04  14404.0       7
+2021-05  23179.0      10
+2021-06  34290.0      16
+2021-07  24846.0      13
+2021-08  35552.0      15
+2021-09  24998.0      16
+2021-10  46058.0      19
+2021-11  31213.0      19
+2021-12  43675.0      20
+2022-01  53878.0      26
+2022-02  31316.0      18
+2022-03  45167.0      23
+2022-04  52477.0      25
+2022-05  28587.0      14
+2022-06  25498.0      17
+2022-07  54086.0      29
+2022-08  41391.0      25
+2022-09  41252.0      23
+2022-10  26747.0      19
+2022-11  25257.0      14
+2022-12  29294.0      15
+2023-01  36915.0      22
+2023-02  37001.0      18
+2023-03  47566.0      21
+2023-04  52163.0      27
+2023-05  30968.0      17
+2023-06  32218.0      19
+2023-07  43049.0      22
+2023-08  42181.0      20
+2023-09  28728.0      16
+2023-10  37826.0      19
+2023-11  64435.0      32
+2023-12  31499.0      24
+2024-01  33360.0      21
+2024-02  41804.0      25
+2024-03  43531.0      27
+2024-04  30550.0      16
+2024-05  31577.0      18
+2024-06  24951.0      13
+2024-07  29309.0      12
+2024-08  15453.0      11
+2024-09   9736.0       6
+2024-10  14421.0       7
+2024-11  10844.0       7
+2024-12  12182.0       6
+2025-01   3757.0       2
+2025-02   2252.0       1
+2025-03   1262.0       2
+2025-04   4712.0       3
+2025-06   6943.0       5
+2025-07   1122.0       1
+2025-08   1127.0       1
+2025-09    150.0       1
+2025-10    599.0       1
+2026-01   3490.0       1
+2026-02   4528.0       1
+2026-04    843.0       1
+2026-05   1350.0       1
+2026-07   1103.0       1
+
+=== RFM SCORE DISTRIBUTIONS ===
+Recency:
+ recency_score  cnt
+             1  100
+             2  100
+             3  100
+             4  100
+             5  100
+Frequency:
+ frequency_score  cnt
+               1  100
+               2  100
+               3  100
+               4  100
+               5  100
+Monetary:
+ monetary_score  cnt
+              1  100
+              2  100
+              3  100
+              4  100
+              5  100
+
+=== FEATURE IMPORTANCE (top 12) ===
+            feature  importance
+      plan_type_enc    0.255831
+        monthly_fee    0.056658
+    avg_order_value    0.048043
+     days_per_order    0.046112
+revenue_per_session    0.045521
+       refund_ratio    0.045500
+      checkout_rate    0.044196
+     total_sessions    0.041084
+        country_enc    0.040960
+      age_group_enc    0.040269
+   login_error_rate    0.039658
+       ticket_count    0.038914
+
+=== MODEL METRICS ===
+{
+  "model_type": "XGBoost",
+  "roc_auc": 0.7839,
+  "accuracy": 0.69,
+  "precision_churn": 0.7869,
+  "recall_churn": 0.7273,
+  "f1_churn": 0.7559,
+  "train_size": 400,
+  "test_size": 100,
+  "features_used": 19,
+  "scored_at": "2026-04-14T11:59:24.314309"
+}
+python : Traceback (most 
+recent call last):
+At line:1 char:1
++ python scripts/get_real
+_numbers.py 2>&1 | 
+Out-File -FilePath 
+scripts/ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+    + CategoryInfo       
+       : NotSpecified:   
+  (Traceback (most rec   
+ ent call last)::Stri    
+ng) [], RemoteExcept    
+ion
+    + FullyQualifiedErro 
+   rId : NativeCommandE  
+  rror
+ 
+  File "E:\Analytics Proj
+ect\PROJNEW\scripts\get_r
+eal_numbers.py", line 
+134, in <module>
+    print("\n\u2705 
+Done")
+    ~~~~~^^^^^^^^^^^^^
+  File "C:\Users\srisr\an
+aconda3\Lib\encodings\cp1
+252.py", line 19, in 
+encode
+    return codecs.charmap
+_encode(input,self.errors
+,encoding_table)[0]
+           ~~~~~~~~~~~~~~
+~~~~~~~^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 
+'charmap' codec can't 
+encode character 
+'\u2705' in position 2: 
+character maps to 
+<undefined>

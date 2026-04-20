@@ -1,0 +1,12 @@
+{
+  "model_type": "XGBoost",
+  "roc_auc": 0.7839,
+  "accuracy": 0.69,
+  "precision_churn": 0.7869,
+  "recall_churn": 0.7273,
+  "f1_churn": 0.7559,
+  "train_size": 400,
+  "test_size": 100,
+  "features_used": 19,
+  "scored_at": "2026-04-14T11:59:24.314309"
+}

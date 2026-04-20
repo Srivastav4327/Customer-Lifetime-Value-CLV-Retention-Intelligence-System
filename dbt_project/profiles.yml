@@ -1,0 +1,7 @@
+clv_retention:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "../clv_db.duckdb"
+      threads: 4

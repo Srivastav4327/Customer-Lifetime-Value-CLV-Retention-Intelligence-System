@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CLV & Retention Intelligence Dashboard</title>
+<meta name="description" content="Customer Lifetime Value and Churn Risk analytics — advanced SQL, dbt Core, XGBoost, DuckDB portfolio project."/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="real_data.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#070c18;--surface:#0e1726;--s2:#131f30;--s3:#192540;
+  --border:#1c2d45;--border2:#243552;
+  --i:#6366f1;--c:#06b6d4;--a:#f59e0b;--g:#10b981;--r:#ef4444;--p:#a855f7;
+  --text:#e2e8f0;--sub:#8ea3c0;--muted:#4a6080;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--surface);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* ── Header ── */
+header{
+  background:linear-gradient(135deg,#060c1a 0%,#111840 50%,#060c1a 100%);
+  border-bottom:1px solid var(--border);padding:1.2rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;backdrop-filter:blur(16px);
+}
+.logo{display:flex;align-items:center;gap:.8rem;}
+.logo-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--i),var(--c));
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+  box-shadow:0 0 24px rgba(99,102,241,.5);
+}
+.logo h1{font-size:1.2rem;font-weight:800;color:#fff;letter-spacing:-.02em;line-height:1.2;}
+.logo p{font-size:.7rem;color:var(--muted);margin-top:.1rem;}
+.hbadges{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;}
+.hb{padding:.28rem .75rem;border-radius:20px;font-size:.7rem;font-weight:700;letter-spacing:.05em;white-space:nowrap;}
+.hb-i{background:rgba(99,102,241,.2);color:#818cf8;border:1px solid rgba(99,102,241,.35);}
+.hb-c{background:rgba(6,182,212,.15);color:#22d3ee;border:1px solid rgba(6,182,212,.3);}
+.hb-a{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.3);}
+.hb-g{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3);}
+.updated{font-size:.7rem;color:var(--muted);}
+
+/* ── Nav ── */
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2.5rem;display:flex;overflow-x:auto;}
+.tbn{padding:.85rem 1.3rem;border:none;background:transparent;color:var(--muted);font-size:.82rem;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;font-family:'Inter',sans-serif;}
+.tbn:hover{color:var(--text);}
+.tbn.on{color:var(--i);border-bottom-color:var(--i);}
+
+/* ── Main ── */
+main{padding:1.75rem 2.5rem;max-width:1700px;margin:0 auto;}
+.tab-panel{display:none;animation:fadeIn .3s ease;}
+.tab-panel.on{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── Section heading ── */
+.sec{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;}
+.sec span{font-size:1.15rem;}
+
+/* ── KPI grid ── */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.kcard{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:1.25rem 1.4rem;position:relative;overflow:hidden;cursor:default;
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.kcard:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,.5);border-color:var(--border2);}
+.kcard::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at top right,rgba(99,102,241,.06),transparent 70%);pointer-events:none;}
+.kl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.45rem;}
+.kv{font-size:1.85rem;font-weight:900;line-height:1;margin-bottom:.3rem;}
+.ks{font-size:.73rem;color:var(--sub);}
+.ki{position:absolute;top:1.1rem;right:1.1rem;font-size:1.5rem;opacity:.3;}
+.ki2{color:var(--i)}.ki3{color:var(--c)}.ki4{color:var(--a)}.ki5{color:var(--g)}.ki6{color:var(--r)}.ki7{color:var(--p)}
+
+/* ── Chart grid ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.g31{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:1rem;}
+.gfull{margin-bottom:1rem;}
+@media(max-width:1100px){.g3{grid-template-columns:1fr 1fr;}.g31{grid-template-columns:1fr;}}
+@media(max-width:760px){.g2,.g3,.g31{grid-template-columns:1fr;}}
+
+.ccard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.4rem;}
+.ct{font-size:.85rem;font-weight:700;color:var(--text);margin-bottom:.2rem;}
+.cs{font-size:.72rem;color:var(--muted);margin-bottom:1.1rem;}
+canvas{max-height:275px;}
+
+/* ── Progress bars ── */
+.prog-wrap{margin-bottom:1.1rem;}
+.prog-row{display:flex;justify-content:space-between;margin-bottom:.35rem;}
+.prog-label{font-size:.82rem;font-weight:600;}
+.prog-meta{font-size:.75rem;color:var(--sub);}
+.prog-bar{height:7px;border-radius:4px;background:var(--s2);overflow:hidden;}
+.prog-fill{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+
+/* ── Table ── */
+.tcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:1rem;}
+.thead{padding:1.15rem 1.5rem;border-bottom:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;}
+th{padding:.7rem 1rem;text-align:left;font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;background:var(--s2);}
+td{padding:.72rem 1rem;font-size:.8rem;border-top:1px solid var(--border);}
+tr:hover td{background:rgba(255,255,255,.022);}
+
+/* ── Risk/segment badges ── */
+.rb{padding:.22rem .65rem;border-radius:20px;font-size:.67rem;font-weight:700;}
+.rb-crit{background:rgba(239,68,68,.2);color:#fca5a5;}
+.rb-high{background:rgba(245,158,11,.2);color:#fcd34d;}
+.rb-mod{background:rgba(99,102,241,.2);color:#a5b4fc;}
+.rb-low{background:rgba(16,185,129,.2);color:#6ee7b7;}
+.seg-hi{color:#34d399;font-weight:700;}
+.seg-md{color:#fbbf24;font-weight:700;}
+.seg-lo{color:#f87171;font-weight:700;}
+
+/* ── Insight cards ── */
+.insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;}
+.insight-card{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;text-align:center;}
+.iicon{font-size:1.75rem;margin-bottom:.5rem;}
+.ival{font-size:1.45rem;font-weight:900;margin-bottom:.3rem;}
+.ilbl{font-size:.72rem;color:var(--muted);}
+
+/* ── Score bar ── */
+.sbar-wrap{display:flex;align-items:center;gap:.5rem;}
+.sbar{width:72px;height:5px;border-radius:3px;background:var(--s2);overflow:hidden;flex-shrink:0;}
+.sbar-fill{height:100%;border-radius:3px;}
+
+/* ── Metric pill row ── */
+.metric-row{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+.metric-pill{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:.65rem 1.1rem;display:flex;flex-direction:column;gap:.2rem;min-width:130px;}
+.mp-label{font-size:.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.mp-value{font-size:1.1rem;font-weight:800;}
+
+/* ── Tag ── */
+.tag{display:inline-block;padding:.18rem .55rem;border-radius:6px;font-size:.67rem;font-weight:600;}
+.tag-i{background:rgba(99,102,241,.15);color:#818cf8;}
+.tag-c{background:rgba(6,182,212,.12);color:#22d3ee;}
+.tag-a{background:rgba(245,158,11,.12);color:#fbbf24;}
+.tag-g{background:rgba(16,185,129,.12);color:#34d399;}
+
+/* ── Footer ── */
+footer{text-align:center;padding:1.75rem;color:var(--muted);font-size:.73rem;border-top:1px solid var(--border);margin-top:1.5rem;}
+footer a{color:var(--i);text-decoration:none;}
+footer a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════ HEADER ════════════════════════ -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">📊</div>
+    <div>
+      <h1>CLV &amp; Retention Intelligence</h1>
+      <p>Customer Analytics · dbt Core · XGBoost · DuckDB · Advanced SQL</p>
+    </div>
+  </div>
+  <div class="hbadges">
+    <span class="hb hb-i" id="h-customers">─ Customers</span>
+    <span class="hb hb-c">XGBoost</span>
+    <span class="hb hb-a" id="h-auc">AUC ─</span>
+    <span class="hb hb-g" id="h-revenue">$─ Revenue</span>
+    <span class="updated" id="h-updated"></span>
+  </div>
+</header>
+
+<!-- ════════════════════════ NAV ════════════════════════ -->
+<nav>
+  <button class="tbn on"  onclick="tab('overview',this)">🏠 Overview</button>
+  <button class="tbn"     onclick="tab('clv',this)">💎 CLV Analysis</button>
+  <button class="tbn"     onclick="tab('churn',this)">⚠️ Churn Risk</button>
+  <button class="tbn"     onclick="tab('revenue',this)">📈 Revenue Trends</button>
+  <button class="tbn"     onclick="tab('behavior',this)">🧠 Behavior &amp; ML</button>
+  <button class="tbn"     onclick="tab('risk',this)">🎯 At-Risk Customers</button>
+  <button class="tbn"     onclick="tab('sql',this)">🔍 Advanced SQL Insights</button>
+</nav>
+
+<!-- ════════════════════════ MAIN ════════════════════════ -->
+<main>
+
+<!-- ─────────── TAB: OVERVIEW ─────────── -->
+<div class="tab-panel on" id="p-overview">
+  <div class="kgrid" id="kgrid-main"></div>
+  <div class="g2">
+    <div class="ccard">
+      <div class="ct">CLV Segment Distribution</div>
+      <div class="cs">Customers segmented by lifetime net revenue</div>
+      <canvas id="ch-clv-pie"></canvas>
+    </div>
+    <div class="ccard">
+      <div class="ct">Churn Risk Distribution</div>
+      <div class="cs">XGBoost predicted churn probability bands</div>
+      <canvas id="ch-churn-pie"></canvas>
+    </div>
+  </div>
+  <div class="ccard gfull">
+    <div class="ct">Monthly Revenue Trend</div>
+    <div class="cs">Completed order revenue over time (from raw_orders → dbt staging → mart)</div>
+    <canvas id="ch-rev-line" style="max-height:260px;"></canvas>
+  </div>
+  <div class="g2">
+    <div class="ccard">
+      <div class="ct">Engagement Trend (LAG Analysis)</div>
+      <div class="cs">Inter-purchase gap correlation — Declining vs Improving engagement</div>
+      <canvas id="ch-engagement-donut"></canvas>
+    </div>
+    <div class="ccard">
+      <div class="ct">Subscription Plan Breakdown</div>
+      <div class="cs">Customer count by plan tier</div>
+      <canvas id="ch-plans-bar"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── TAB: CLV ANALYSIS ─────────── -->
+<div class="tab-panel" id="p-clv">
+  <div class="sec"><span>💎</span> Customer Lifetime Value Analysis</div>
+  <div class="g2">
+    <div class="ccard">
+      <div class="ct">Revenue by Referral Source</div>
+      <div class="cs">Net revenue by acquisition channel (after refunds)</div>
+      <canvas id="ch-referral"></canvas>
+    </div>
+    <div class="ccard">
+      <div class="ct">Revenue by Country</div>
+      <div class="cs">Geographic net revenue distribution</div>
+      <canvas id="ch-country"></canvas>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="ccard">
+      <div class="ct">Recency Score Distribution (1–5)</div>
+      <div class="cs">NTILE(5) — 5 = most recent</div>
+      <canvas id="ch-rfm-r"></canvas>
+    </div>
+    <div class="ccard">
+      <div class="ct">Frequency Score Distribution (1–5)</div>
+      <div class="cs">NTILE(5) — 5 = highest order count</div>
+      <canvas id="ch-rfm-f"></canvas>
+    </div>
+    <div class="ccard">
+      <div class="ct">Monetary Score Distribution (1–5)</div>
+      <div class="cs">NTILE(5) — 5 = highest net revenue</div>
+      <canvas id="ch-rfm-m"></canvas>
+    </div>
+  </div>
+  <div class="ccard gfull">
+    <div class="ct">CLV Segment Revenue Share</div>
+    <div class="cs">Segment breakdown — customer count and revenue contribution</div>
+    <div id="clv-seg-bars" style="padding:.25rem 0;"></div>
+  </div>
+</div>
+
+<!-- ─────────── TAB: CHURN RISK ─────────── -->
+<div class="tab-panel" id="p-churn">
+  <div class="sec"><span>⚠️</span> Churn Risk Intelligence</div>
+  <div class="kgrid" id="kgrid-churn"></div>
+  <div class="g2">
+    <div class="ccard">
+      <div class="ct">Churn Probability Score Distribution</div>
+      <div class="cs">XGBoost score histogram — 10 equal bins across 500 customers</div>
+      <canvas id="ch-churn-hist"></canvas>
+    </div>
+    <div class="ccard">
+      <div class="ct">CLV Segment × Churn Risk (Stacked)</div>
+      <div class="cs">High-value customers at risk represent maximum revenue exposure</div>
+      <canvas id="ch-clv-churn-matrix"></canvas>
+    </div>
+  </div>
+  <div class="ccard gfull">
+    <div class="ct">Churn Risk Band Distribution</div>
+    <div class="cs">Rule-based banding: days_since_last_order thresholds applied to churn_analysis_table mart</div>
+    <div id="churn-band-bars" style="padding:.25rem 0;"></div>
+  </div>
+</div>
+
+<!-- ─────────── TAB: REVENUE TRENDS ─────────── -->
+<div class="tab-panel" id="p-revenue">
+  <div class="sec"><span>📈</span> Revenue Trends</div>
+  <div class="ccard gfull">
+    <div class="ct">Monthly Revenue &amp; Order Volume</div>
+    <div class="cs">Dual axis — Revenue bars (left) and Order count line (right) from completed orders</div>
+    <canvas id="ch-rev-dual" style="max-height:300px;"></canvas>
+  </div>
+  <div class="g2">
+    <div class="ccard">
+      <div class="ct">Revenue by Acquisition Channel</div>
+      <div class="cs">net revenue attributed by marketing channel (customer_acquisition join)</div>
+      <canvas id="ch-acq-channel"></canvas>
+    </div>
+    <div class="ccard">
+      <div class="ct">Support Ticket Volume by Issue Type</div>
+      <div class="cs">Support burden by category — impacts churn and NPS</div>
+      <canvas id="ch-issues"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── TAB: BEHAVIOR & ML ─────────── -->
+<div class="tab-panel" id="p-behavior">
+  <div class="sec"><span>🧠</span> Behavioral Features &amp; ML Model</div>
+  <div class="metric-row" id="ml-metrics-row"></div>
+  <div class="g2">
+    <div class="ccard">
+      <div class="ct">XGBoost Feature Importance</div>
+      <div class="cs">Top 12 predictors driving churn probability — from <code>feature_importance.csv</code></div>
+      <canvas id="ch-fi" style="max-height:310px;"></canvas>
+    </div>
+    <div class="ccard">
+      <div class="ct">Engagement Trend Breakdown</div>
+      <div class="cs">LAG() inter-purchase gap correlation per customer (requires ≥ 2 purchases)</div>
+      <canvas id="ch-engage-bar"></canvas>
+    </div>
+  </div>
+  <div class="ccard gfull">
+    <div class="ct">Behavioral Insight Snapshot</div>
+    <div class="cs">Key metrics across the customer population from dbt marts</div>
+    <div class="insight-grid" id="behavior-insights"></div>
+  </div>
+</div>
+
+<!-- ─────────── TAB: AT-RISK CUSTOMERS ─────────── -->
+<div class="tab-panel" id="p-risk">
+  <div class="sec"><span>🎯</span> High-Value Customers at Churn Risk</div>
+  <div class="tcard">
+    <div class="thead">
+      <div class="ct">Intervention Priority List — Top 25 High/Medium Value Customers</div>
+      <div class="cs" style="margin-bottom:0;">Sorted by XGBoost churn_probability_score descending · Act now to protect revenue</div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Customer ID</th>
+            <th>Net Revenue</th>
+            <th>CLV Segment</th>
+            <th>Churn Score</th>
+            <th>Risk Tier</th>
+            <th>Orders</th>
+            <th>Avg Order $</th>
+            <th>Tickets</th>
+            <th>Days Inactive</th>
+          </tr>
+        </thead>
+        <tbody id="risk-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── TAB: ADVANCED SQL ─────────── -->
+<div class="tab-panel" id="p-sql">
+  <div class="sec"><span>🔍</span> Advanced SQL Insights</div>
+
+  <div class="g2">
+    <!-- Frustration Sequence -->
+    <div class="ccard">
+      <div class="ct">Frustration Sequence Detection</div>
+      <div class="cs">Pattern: <code>login_error → support_ticket → refund</code> within time windows</div>
+      <div style="margin-top:1rem;">
+        <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+          <div style="text-align:center;background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:1.5rem 2rem;">
+            <div style="font-size:2.8rem;font-weight:900;color:var(--r);" id="frust-count">─</div>
+            <div style="font-size:.75rem;color:var(--muted);margin-top:.3rem;">Customers with full<br/>frustration sequence</div>
+          </div>
+          <div style="flex:1;min-width:200px;">
+            <div style="font-size:.8rem;color:var(--sub);line-height:1.7;">
+              <div>🔴 <strong>Step 1:</strong> <code>login_error</code> event logged</div>
+              <div style="margin-left:1.2rem;color:var(--muted);font-size:.73rem;">↓ within 7 days</div>
+              <div>🟡 <strong>Step 2:</strong> <code>support_ticket</code> opened</div>
+              <div style="margin-left:1.2rem;color:var(--muted);font-size:.73rem;">↓ within 14 days</div>
+              <div>🔴 <strong>Step 3:</strong> <code>refund</code> requested</div>
+            </div>
+            <div style="margin-top:1rem;padding:.7rem;background:var(--s3);border-radius:8px;font-size:.72rem;color:var(--sub);">
+              SQL technique: Multi-step event join with <code>INTERVAL</code> time-window predicates across 3 domain tables
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Referral Hierarchy -->
+    <div class="ccard">
+      <div class="ct">Referral Hierarchy (Recursive CTE)</div>
+      <div class="cs">Referral tree depth analysis using <code>WITH RECURSIVE</code></div>
+      <div style="margin-top:1rem;">
+        <div class="insight-grid" id="referral-insight" style="grid-template-columns:1fr 1fr;"></div>
+        <div style="margin-top:1rem;padding:.8rem;background:var(--s3);border-radius:8px;font-size:.72rem;color:var(--sub);line-height:1.6;">
+          <strong style="color:var(--c);">Recursive CTE walk:</strong><br/>
+          Anchor: customers with no referrer (root nodes)<br/>
+          Recurse: join referred_by = parent customer_id<br/>
+          Max depth guard: <code>WHERE depth &lt; 10</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAG Gap Analysis -->
+  <div class="ccard gfull">
+    <div class="ct">Inter-Purchase Gap Analysis (Window Functions)</div>
+    <div class="cs">LAG() function computes days between consecutive purchases per customer — CORR(rank, gap) determines engagement direction</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:.5rem;" id="lag-cards">
+    </div>
+    <div style="margin-top:1.2rem;">
+      <canvas id="ch-engage-bar2" style="max-height:220px;"></canvas>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <p>CLV &amp; Retention Intelligence System · DuckDB · dbt Core · XGBoost · Vanilla JS + Chart.js</p>
+  <p style="margin-top:.4rem;">Portfolio Project · Synthetic Data · Advanced SQL · Production-grade Data Stack</p>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATA & UTILITIES
+// ═══════════════════════════════════════════════════════════════
+const D  = REAL_DATA;
+const K  = D.kpis;
+const CK = D.churn_kpis;
+const MM = D.model_metrics;
+
+const PAL = [
+  '#6366f1','#06b6d4','#f59e0b','#10b981','#ef4444',
+  '#a855f7','#f97316','#14b8a6','#ec4899','#84cc16','#3b82f6','#e11d48'
+];
+const ALPHA = (hex, a) => {
+  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+};
+
+const fmt$  = v => '$' + (+(v||0)).toLocaleString('en-US',{maximumFractionDigits:0});
+const fmtN  = v => (+(v||0)).toLocaleString();
+const fmtP  = v => (+(v||0)).toFixed(1)+'%';
+const fmtS  = v => (+(v||0)).toFixed(3);
+
+const CHART_DEFAULTS = {
+  responsive:true,
+  plugins:{
+    legend:{labels:{color:'#8ea3c0',font:{family:'Inter',size:10},boxWidth:11,padding:10}},
+    tooltip:{backgroundColor:'#131f30',titleColor:'#e2e8f0',bodyColor:'#8ea3c0',
+             borderColor:'#243552',borderWidth:1,cornerRadius:8,padding:10}
+  },
+  scales:{
+    x:{ticks:{color:'#4a6080',font:{family:'Inter',size:9}},grid:{color:'rgba(255,255,255,.03)'}},
+    y:{ticks:{color:'#4a6080',font:{family:'Inter',size:9}},grid:{color:'rgba(255,255,255,.03)'}}
+  }
+};
+
+// ── Tab switch ──────────────────────────────────────────────────
+function tab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tbn').forEach(b => b.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ── Chart factories ─────────────────────────────────────────────
+function mkDoughnut(id, labels, data, colors, cutout='62%') {
+  new Chart(document.getElementById(id), {
+    type:'doughnut',
+    data:{labels, datasets:[{data, backgroundColor:colors, borderColor:'#0e1726',borderWidth:2,hoverOffset:7}]},
+    options:{
+      responsive:true, cutout,
+      plugins:{
+        legend:{position:'right',labels:{color:'#8ea3c0',font:{family:'Inter',size:10},padding:10,boxWidth:10}},
+        tooltip:CHART_DEFAULTS.plugins.tooltip
+      }
+    }
+  });
+}
+
+function mkBar(id, labels, datasets, extraOpts={}) {
+  new Chart(document.getElementById(id), {
+    type:'bar',
+    data:{labels, datasets},
+    options:{...CHART_DEFAULTS, ...extraOpts,
+      plugins:{...CHART_DEFAULTS.plugins, ...(extraOpts.plugins||{})},
+      scales:{...CHART_DEFAULTS.scales, ...(extraOpts.scales||{})}}
+  });
+}
+
+function mkLine(id, labels, datasets, extraOpts={}) {
+  new Chart(document.getElementById(id), {
+    type:'line',
+    data:{labels, datasets},
+    options:{...CHART_DEFAULTS, ...extraOpts,
+      plugins:{...CHART_DEFAULTS.plugins, ...(extraOpts.plugins||{})},
+      scales:{...CHART_DEFAULTS.scales, ...(extraOpts.scales||{})}}
+  });
+}
+
+function mkHBar(id, labels, data, colors) {
+  new Chart(document.getElementById(id), {
+    type:'bar',
+    data:{labels, datasets:[{data, backgroundColor:colors||PAL, borderRadius:4}]},
+    options:{...CHART_DEFAULTS, indexAxis:'y',
+      plugins:{...CHART_DEFAULTS.plugins, legend:{display:false}},
+      scales:{
+        x:{...CHART_DEFAULTS.scales.x},
+        y:{ticks:{color:'#8ea3c0',font:{family:'Inter',size:9}},grid:{color:'rgba(255,255,255,.03)'}}
+      }
+    }
+  });
+}
+
+// ── Progress bar builder ─────────────────────────────────────────
+function progressBars(containerId, items, totalKey, labelKey, valueKey, colorFn, fmtVal) {
+  const total = items.reduce((s, i) => s + (i[totalKey]||0), 0) || 1;
+  document.getElementById(containerId).innerHTML = items.map(item => {
+    const pct = ((item[totalKey]||0)/total*100);
+    return `
+      <div class="prog-wrap">
+        <div class="prog-row">
+          <span class="prog-label" style="color:${colorFn(item[labelKey])}">${item[labelKey]}</span>
+          <span class="prog-meta">${fmtVal ? fmtVal(item) : fmtN(item[totalKey])} &nbsp;·&nbsp; ${pct.toFixed(1)}%</span>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:${pct.toFixed(1)}%;background:${colorFn(item[labelKey])}"></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HEADER
+// ═══════════════════════════════════════════════════════════════
+document.getElementById('h-customers').textContent = fmtN(K.total_customers) + ' Customers';
+document.getElementById('h-auc').textContent = 'AUC ' + MM.roc_auc;
+document.getElementById('h-revenue').textContent = fmt$(K.total_revenue) + ' Revenue';
+document.getElementById('h-updated').textContent = 'Generated: ' + new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
+
+// ═══════════════════════════════════════════════════════════════
+// OVERVIEW — KPI GRID
+// ═══════════════════════════════════════════════════════════════
+const mainKpis = [
+  {label:'Total Customers',     value:fmtN(K.total_customers),          sub:'All segments · 3 domains',     icon:'👥', cls:'ki2'},
+  {label:'Total Net Revenue',   value:fmt$(K.total_revenue),             sub:'After refunds · completed orders',icon:'💰', cls:'ki3'},
+  {label:'Avg Order Value',     value:fmt$(K.avg_order_value),           sub:'Per completed order',          icon:'🛒', cls:'ki4'},
+  {label:'Avg Orders / Customer',value:(K.avg_orders_per_customer||0).toFixed(1), sub:'Frequency metric',  icon:'📦', cls:'ki5'},
+  {label:'Total Refunded',      value:fmt$(K.total_refunded),            sub:'Across returned orders',       icon:'↩',  cls:'ki6'},
+  {label:'Avg Lifespan',        value:(K.avg_lifespan_days||0)+' days',  sub:'First → last purchase',        icon:'📅', cls:'ki4'},
+  {label:'Churn Rate',          value:fmtP(CK.churn_rate),              sub:'>180 days inactive, no sub',   icon:'📉', cls:'ki6'},
+  {label:'High+Critical Risk',  value:fmtN(CK.high_critical_risk),      sub:'Churn score above 0.50',       icon:'🚨', cls:'ki6'},
+  {label:'Avg Churn Score',     value:(CK.avg_churn_score||0).toFixed(3),sub:'XGBoost probability',        icon:'🤖', cls:'ki2'},
+  {label:'Model ROC-AUC',       value:MM.roc_auc,                        sub:MM.model_type+' churn model',  icon:'🎯', cls:'ki5'},
+];
+document.getElementById('kgrid-main').innerHTML = mainKpis.map(k=>`
+  <div class="kcard">
+    <div class="kl">${k.label}</div>
+    <div class="kv ${k.cls}">${k.value}</div>
+    <div class="ks">${k.sub}</div>
+    <div class="ki ${k.cls}">${k.icon}</div>
+  </div>`).join('');
+
+// ═══════════════════════════════════════════════════════════════
+// OVERVIEW — CHARTS
+// ═══════════════════════════════════════════════════════════════
+// CLV donut
+const segColors = {'High Value':'#10b981','Medium Value':'#f59e0b','Low Value':'#f87171','Inactive':'#4a6080'};
+mkDoughnut('ch-clv-pie',
+  D.clv_segments.map(s=>s.label), D.clv_segments.map(s=>s.cnt),
+  D.clv_segments.map(s=>segColors[s.label]||'#6366f1'));
+
+// Churn tier donut
+const tierColors = {'Low Risk':'#10b981','Moderate Risk':'#6366f1','High Risk':'#f59e0b','Critical Risk':'#ef4444'};
+const tierDist = CK.tier_distribution;
+mkDoughnut('ch-churn-pie',
+  Object.keys(tierDist), Object.values(tierDist),
+  Object.keys(tierDist).map(t=>tierColors[t]||'#6366f1'));
+
+// Revenue line
+const months = D.monthly_revenue;
+mkLine('ch-rev-line',
+  months.map(m=>m.month),
+  [{
+    label:'Monthly Revenue ($)', data:months.map(m=>m.revenue),
+    borderColor:'#06b6d4', backgroundColor:'rgba(6,182,212,.08)',
+    fill:true, tension:.4, pointRadius:3, pointBackgroundColor:'#06b6d4',
+    pointHoverRadius:5
+  }]
+);
+
+// Engagement donut
+const eng = D.engagement_trend;
+const engColors = {'Declining':'#ef4444','Stable':'#6366f1','Improving':'#10b981'};
+mkDoughnut('ch-engagement-donut',
+  eng.map(e=>e.label), eng.map(e=>e.cnt),
+  eng.map(e=>engColors[e.label]||'#6366f1'), '58%');
+
+// Plans bar
+const plans = D.plan_types;
+mkBar('ch-plans-bar',
+  plans.map(p=>p.label),
+  [{label:'Customers', data:plans.map(p=>p.cnt),
+    backgroundColor:plans.map((_,i)=>ALPHA(PAL[i%PAL.length],.75)),
+    borderRadius:5}],
+  {plugins:{...CHART_DEFAULTS.plugins,legend:{display:false}}}
+);
+
+// ═══════════════════════════════════════════════════════════════
+// CLV ANALYSIS
+// ═══════════════════════════════════════════════════════════════
+// Referral source
+mkHBar('ch-referral',
+  D.referral_revenue.map(r=>r.label),
+  D.referral_revenue.map(r=>r.revenue),
+  D.referral_revenue.map((_,i)=>ALPHA(PAL[i%PAL.length],.8))
+);
+
+// Country
+mkBar('ch-country',
+  D.country_revenue.map(c=>c.label),
+  [{label:'Net Revenue ($)', data:D.country_revenue.map(c=>c.revenue),
+    backgroundColor:D.country_revenue.map((_,i)=>ALPHA(PAL[(i+3)%PAL.length],.8)),
+    borderRadius:5}],
+  {plugins:{...CHART_DEFAULTS.plugins,legend:{display:false}}}
+);
+
+// RFM bar helper
+function rfmBar(id, data, color) {
+  mkBar(id, data.map(r=>'Score '+(r.score||r['score'])),
+    [{label:'Customers', data:data.map(r=>r.cnt),
+      backgroundColor:data.map((_,i)=>ALPHA(color, .4+i*.12)),
+      borderRadius:4}],
+    {plugins:{...CHART_DEFAULTS.plugins,legend:{display:false}}}
+  );
+}
+rfmBar('ch-rfm-r', D.rfm.recency,   '#06b6d4');
+rfmBar('ch-rfm-f', D.rfm.frequency, '#6366f1');
+rfmBar('ch-rfm-m', D.rfm.monetary,  '#f59e0b');
+
+// CLV segment progress bars
+const totalCust = D.clv_segments.reduce((s,x)=>s+x.cnt,0)||1;
+document.getElementById('clv-seg-bars').innerHTML = D.clv_segments.map(seg=>{
+  const pct = (seg.cnt/totalCust*100).toFixed(1);
+  const col = segColors[seg.label]||'#6366f1';
+  return `
+    <div class="prog-wrap">
+      <div class="prog-row">
+        <span class="prog-label" style="color:${col}">${seg.label}</span>
+        <span class="prog-meta">${fmtN(seg.cnt)} customers (${pct}%) &nbsp;·&nbsp; ${fmt$(seg.revenue)} net revenue</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div>
+    </div>`;
+}).join('');
+
+// ═══════════════════════════════════════════════════════════════
+// CHURN RISK
+// ═══════════════════════════════════════════════════════════════
+// Churn KPI grid
+const churnKpis = [
+  {label:'Churn Rate',         value:fmtP(CK.churn_rate),               sub:'> 180 days + no active sub',  icon:'📉', cls:'ki6'},
+  {label:'Avg Churn Score',    value:(CK.avg_churn_score).toFixed(4),    sub:'Mean XGBoost probability',    icon:'🤖', cls:'ki2'},
+  {label:'Critical Risk',      value:fmtN(CK.critical_only),             sub:'Score ≥ 0.75',                icon:'🔴', cls:'ki6'},
+  {label:'High+Critical Risk', value:fmtN(CK.high_critical_risk),        sub:'Score ≥ 0.50',                icon:'🚨', cls:'ki4'},
+  {label:'F1 Score (Churn)',   value:MM.f1_churn,                        sub:'Precision-recall balance',    icon:'🎯', cls:'ki5'},
+  {label:'Model Recall',       value:MM.recall_churn,                    sub:'True churn detection rate',   icon:'📡', cls:'ki3'},
+];
+document.getElementById('kgrid-churn').innerHTML = churnKpis.map(k=>`
+  <div class="kcard">
+    <div class="kl">${k.label}</div>
+    <div class="kv ${k.cls}">${k.value}</div>
+    <div class="ks">${k.sub}</div>
+    <div class="ki ${k.cls}">${k.icon}</div>
+  </div>`).join('');
+
+// Churn histogram
+const hist = D.churn_histogram;
+mkBar('ch-churn-hist', hist.bins,
+  [{label:'Customers', data:hist.counts,
+    backgroundColor:hist.bins.map((_,i)=>ALPHA(i<5?'#6366f1':'#ef4444',.72)),
+    borderRadius:4}],
+  {plugins:{...CHART_DEFAULTS.plugins,legend:{display:false}}}
+);
+
+// CLV × Churn matrix
+const mx = D.clv_churn_matrix;
+const mxColors = ['#10b981','#6366f1','#f59e0b','#ef4444'];
+mkBar('ch-clv-churn-matrix', mx.segments,
+  mx.tiers.map((tier,i)=>({
+    label:tier, data:mx.data.map(row=>row[i]),
+    backgroundColor:ALPHA(mxColors[i],.75), borderRadius:2
+  })),
+  {scales:{
+    x:{...CHART_DEFAULTS.scales.x, stacked:true},
+    y:{...CHART_DEFAULTS.scales.y, stacked:true}
+  }}
+);
+
+// Churn risk band bars
+const bandColors = {'Very High Risk':'#ef4444','High Risk':'#f59e0b','Medium Risk':'#6366f1','Low Risk':'#10b981'};
+const totalBand = D.churn_risk_bands.reduce((s,x)=>s+x.cnt,0)||1;
+document.getElementById('churn-band-bars').innerHTML = D.churn_risk_bands.map(b=>{
+  const pct = (b.cnt/totalBand*100).toFixed(1);
+  const col = bandColors[b.label]||'#6366f1';
+  return `
+    <div class="prog-wrap">
+      <div class="prog-row">
+        <span class="prog-label" style="color:${col}">${b.label}</span>
+        <span class="prog-meta">${fmtN(b.cnt)} customers (${pct}%)</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div>
+    </div>`;
+}).join('');
+
+// ═══════════════════════════════════════════════════════════════
+// REVENUE TRENDS
+// ═══════════════════════════════════════════════════════════════
+// Dual axis
+new Chart(document.getElementById('ch-rev-dual'), {
+  data:{
+    labels: months.map(m=>m.month),
+    datasets:[
+      {type:'bar',  label:'Revenue ($)', data:months.map(m=>m.revenue),
+       backgroundColor:ALPHA('#6366f1',.7), yAxisID:'y', borderRadius:3},
+      {type:'line', label:'Orders',      data:months.map(m=>m.orders),
+       borderColor:'#06b6d4', backgroundColor:'transparent",',
+       yAxisID:'y2', tension:.4, pointRadius:3, pointBackgroundColor:'#06b6d4'}
+    ]
+  },
+  options:{
+    responsive:true, plugins:CHART_DEFAULTS.plugins,
+    scales:{
+      x: CHART_DEFAULTS.scales.x,
+      y:  {...CHART_DEFAULTS.scales.y, position:'left',
+            title:{display:true,text:'Revenue ($)',color:'#4a6080',font:{size:10}}},
+      y2: {...CHART_DEFAULTS.scales.y, position:'right',
+            title:{display:true,text:'Orders',color:'#4a6080',font:{size:10}},
+            grid:{drawOnChartArea:false}}
+    }
+  }
+});
+
+// Acquisition channel
+mkHBar('ch-acq-channel',
+  D.acquisition_channel.map(a=>a.label),
+  D.acquisition_channel.map(a=>a.revenue),
+  D.acquisition_channel.map((_,i)=>ALPHA(PAL[(i+2)%PAL.length],.8))
+);
+
+// Issue types
+mkBar('ch-issues',
+  D.issue_types.map(t=>t.label),
+  [{label:'Tickets', data:D.issue_types.map(t=>t.cnt),
+    backgroundColor:D.issue_types.map((_,i)=>ALPHA(PAL[i%PAL.length],.78)),
+    borderRadius:5}],
+  {plugins:{...CHART_DEFAULTS.plugins,legend:{display:false}}}
+);
+
+// ═══════════════════════════════════════════════════════════════
+// BEHAVIOR & ML
+// ═══════════════════════════════════════════════════════════════
+// ML metric pills
+const mlPills = [
+  {label:'Model Type',    value:MM.model_type,           color:'#818cf8'},
+  {label:'ROC-AUC',       value:MM.roc_auc,              color:'#34d399'},
+  {label:'Accuracy',      value:MM.accuracy,             color:'#22d3ee'},
+  {label:'Precision',     value:MM.precision_churn,      color:'#fbbf24'},
+  {label:'Recall',        value:MM.recall_churn,         color:'#f97316'},
+  {label:'F1 Score',      value:MM.f1_churn,             color:'#a78bfa'},
+  {label:'Train Size',    value:MM.train_size,           color:'#94a3b8'},
+  {label:'Test Size',     value:MM.test_size,            color:'#94a3b8'},
+  {label:'Features Used', value:MM.features_used,        color:'#22d3ee'},
+];
+document.getElementById('ml-metrics-row').innerHTML = mlPills.map(p=>`
+  <div class="metric-pill">
+    <span class="mp-label">${p.label}</span>
+    <span class="mp-value" style="color:${p.color}">${p.value}</span>
+  </div>`).join('');
+
+// Feature importance
+mkHBar('ch-fi',
+  D.feature_importance.map(f=>f.feature.replace(/_/g,' ')),
+  D.feature_importance.map(f=>f.importance),
+  D.feature_importance.map((_,i)=>ALPHA('#6366f1', 0.92-i*0.06))
+);
+
+// Engagement bar
+mkBar('ch-engage-bar',
+  D.engagement_trend.map(e=>e.label),
+  [{label:'Customers', data:D.engagement_trend.map(e=>e.cnt),
+    backgroundColor:D.engagement_trend.map(e=>engColors[e.label]||'#6366f1'),
+    borderRadius:6}],
+  {plugins:{...CHART_DEFAULTS.plugins,legend:{display:false}}}
+);
+
+// Behavioral insights
+const RS = D.referral_stats;
+const insightsData = [
+  {icon:'🔁', value:fmtN(D.frustration_customers), label:'Frustration Sequence Customers', color:'#f87171'},
+  {icon:'🌿', value:fmtN(RS.referred_customers),   label:'Referred Customers',             color:'#34d399'},
+  {icon:'🌳', value:RS.max_depth,                   label:'Max Referral Depth',             color:'#22d3ee'},
+  {icon:'📊', value:RS.avg_depth,                   label:'Avg Referral Depth',             color:'#818cf8'},
+  {icon:'🎫', value:fmtN(D.issue_types.reduce((s,x)=>s+x.cnt,0)), label:'Total Support Tickets', color:'#fbbf24'},
+  {icon:'💳', value:fmtP(K.inactive_pct),           label:'Inactive Customers',             color:'#f97316'},
+];
+document.getElementById('behavior-insights').innerHTML = insightsData.map(i=>`
+  <div class="insight-card">
+    <div class="iicon">${i.icon}</div>
+    <div class="ival" style="color:${i.color}">${i.value}</div>
+    <div class="ilbl">${i.label}</div>
+  </div>`).join('');
+
+// ═══════════════════════════════════════════════════════════════
+// AT-RISK TABLE
+// ═══════════════════════════════════════════════════════════════
+const tierCls = t => t.includes('Critical')?'rb-crit':t.includes('High')?'rb-high':t.includes('Moderate')?'rb-mod':'rb-low';
+const segCls  = s => s==='High Value'?'seg-hi':s==='Medium Value'?'seg-md':'seg-lo';
+document.getElementById('risk-tbody').innerHTML = D.at_risk_customers.map((r,i)=>`
+  <tr>
+    <td style="color:var(--muted);font-size:.75rem;">${i+1}</td>
+    <td><strong>${r.customer_id}</strong></td>
+    <td>${fmt$(r.net_revenue||0)}</td>
+    <td class="${segCls(r.clv_segment||'')}">${r.clv_segment||'—'}</td>
+    <td>
+      <div class="sbar-wrap">
+        <div class="sbar">
+          <div class="sbar-fill" style="width:${((r.churn_probability_score||0)*100).toFixed(0)}%;background:${(r.churn_probability_score||0)>.75?'#ef4444':(r.churn_probability_score||0)>.5?'#f59e0b':'#6366f1'}"></div>
+        </div>
+        <span style="font-size:.8rem;font-weight:700;color:${(r.churn_probability_score||0)>.75?'#f87171':(r.churn_probability_score||0)>.5?'#fbbf24':'#a5b4fc'}">${(+(r.churn_probability_score||0)).toFixed(3)}</span>
+      </div>
+    </td>
+    <td><span class="rb ${tierCls(r.churn_tier||'')}">${r.churn_tier||'—'}</span></td>
+    <td style="color:var(--sub)">${r.order_count||0}</td>
+    <td style="color:var(--sub)">${fmt$(r.avg_order_value||0)}</td>
+    <td style="color:var(--sub)">${r.ticket_count||0}</td>
+    <td style="color:${(r.days_since_last_order||0)>300?'#f87171':(r.days_since_last_order||0)>180?'#fbbf24':'var(--sub)'};font-weight:600">${r.days_since_last_order||0}d</td>
+  </tr>`).join('');
+
+// ═══════════════════════════════════════════════════════════════
+// ADVANCED SQL — frustration count, referral stats, LAG cards
+// ═══════════════════════════════════════════════════════════════
+document.getElementById('frust-count').textContent = fmtN(D.frustration_customers);
+
+document.getElementById('referral-insight').innerHTML = [
+  {label:'Max Referral Depth',     value:RS.max_depth,          color:'#22d3ee', icon:'🌳'},
+  {label:'Avg Referral Depth',     value:RS.avg_depth,          color:'#818cf8', icon:'📊'},
+  {label:'Root Customers',         value:fmtN(RS.root_customers),color:'#34d399', icon:'🌱'},
+  {label:'Referred Customers',     value:fmtN(RS.referred_customers),color:'#fbbf24',icon:'🔗'},
+].map(i=>`
+  <div class="insight-card">
+    <div class="iicon">${i.icon}</div>
+    <div class="ival" style="color:${i.color}">${i.value}</div>
+    <div class="ilbl">${i.label}</div>
+  </div>`).join('');
+
+// LAG analysis cards
+const engTotals = D.engagement_trend.reduce((s,e)=>s+e.cnt,0)||1;
+document.getElementById('lag-cards').innerHTML = D.engagement_trend.map(e=>{
+  const pct = (e.cnt/engTotals*100).toFixed(1);
+  const color = engColors[e.label]||'#6366f1';
+  const desc = e.label==='Declining'
+    ? 'CORR(purchase_rank, gap_days) > 0.3 — gaps increasing over time'
+    : e.label==='Improving'
+    ? 'CORR(purchase_rank, gap_days) < -0.3 — gaps shrinking over time'
+    : 'No significant trend in inter-purchase gap correlation';
+  return `
+    <div style="background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;">
+        <span style="font-weight:700;color:${color};font-size:.9rem;">${e.label} Engagement</span>
+        <span style="font-size:1.4rem;font-weight:900;color:${color}">${fmtN(e.cnt)}</span>
+      </div>
+      <div class="prog-bar" style="margin-bottom:.6rem;">
+        <div class="prog-fill" style="width:${pct}%;background:${color}"></div>
+      </div>
+      <div style="font-size:.7rem;color:var(--muted);line-height:1.5;">${desc}</div>
+      <div style="margin-top:.5rem;font-size:.72rem;color:var(--sub);">${pct}% of multi-purchase customers</div>
+    </div>`;
+}).join('');
+
+// Duplicate engagement bar for SQL tab
+mkBar('ch-engage-bar2',
+  D.engagement_trend.map(e=>e.label),
+  [{label:'Customers with ≥2 purchases', data:D.engagement_trend.map(e=>e.cnt),
+    backgroundColor:D.engagement_trend.map(e=>engColors[e.label]||'#6366f1'),
+    borderRadius:6}],
+  {plugins:{...CHART_DEFAULTS.plugins,legend:{labels:{color:'#8ea3c0',font:{family:'Inter',size:10}}}}}
+);
+</script>
+</body>
+</html>

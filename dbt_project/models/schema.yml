@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Cleaned customers table from raw_customers"
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: signup_date
+        tests: [not_null]
+
+  - name: stg_orders
+    description: "Cleaned orders with status normalization"
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests: [not_null]
+      - name: total_amount
+        tests: [not_null]
+
+  - name: stg_refunds
+    description: "Refunds linked to orders"
+    columns:
+      - name: refund_id
+        tests: [unique, not_null]
+
+  - name: stg_support_tickets
+    description: "Customer support tickets"
+    columns:
+      - name: ticket_id
+        tests: [unique, not_null]
+
+  - name: customer_clv
+    description: "Gold layer: Customer Lifetime Value mart with RFM segmentation"
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: clv_segment
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['High Value', 'Medium Value', 'Low Value', 'Inactive']
+      - name: net_revenue
+        tests: [not_null]
+
+  - name: customer_behavior_features
+    description: "Behavioral feature set for ML pipeline"
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+
+  - name: churn_analysis_table
+    description: "Churn labels and features for predictive modeling"
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: is_churned
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+      - name: churn_risk_band
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Very High Risk', 'High Risk', 'Medium Risk', 'Low Risk']

@@ -1,0 +1,377 @@
+[
+  {
+    "step_id": 1,
+    "timestamp": "2026-04-14T11:53:57.128533",
+    "action": "Generate products table",
+    "input": "80 products",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\raw\\products.csv",
+    "status": "success",
+    "state_snapshot": {
+      "num_products": 80
+    }
+  },
+  {
+    "step_id": 2,
+    "timestamp": "2026-04-14T11:53:57.135269",
+    "action": "Generate customers table",
+    "input": "500 customers",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\raw\\customers.csv",
+    "status": "success",
+    "state_snapshot": {
+      "num_customers": 500
+    }
+  },
+  {
+    "step_id": 3,
+    "timestamp": "2026-04-14T11:53:57.184400",
+    "action": "Generate orders table",
+    "input": "1446 orders",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\raw\\orders.csv",
+    "status": "success",
+    "state_snapshot": {
+      "num_orders": 1446
+    }
+  },
+  {
+    "step_id": 4,
+    "timestamp": "2026-04-14T11:53:57.199132",
+    "action": "Generate order_items table",
+    "input": "4343 items",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\raw\\order_items.csv",
+    "status": "success",
+    "state_snapshot": {
+      "num_items": 4343
+    }
+  },
+  {
+    "step_id": 5,
+    "timestamp": "2026-04-14T11:53:57.208281",
+    "action": "Generate support_tickets table",
+    "input": "548 tickets",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\raw\\support_tickets.csv",
+    "status": "success",
+    "state_snapshot": {
+      "num_tickets": 548
+    }
+  },
+  {
+    "step_id": 6,
+    "timestamp": "2026-04-14T11:53:57.210297",
+    "action": "Generate bug_reports table",
+    "input": "114 bugs",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\raw\\bug_reports.csv",
+    "status": "success",
+    "state_snapshot": {
+      "num_bugs": 114
+    }
+  },
+  {
+    "step_id": 7,
+    "timestamp": "2026-04-14T11:53:57.416152",
+    "action": "Generate website_logs table",
+    "input": "15868 events",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\raw\\website_logs.csv",
+    "status": "success",
+    "state_snapshot": {
+      "num_events": 15868
+    }
+  },
+  {
+    "step_id": 8,
+    "timestamp": "2026-04-14T11:53:57.418196",
+    "action": "Generate ad_campaigns table",
+    "input": "40 campaigns",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\raw\\ad_campaigns.csv",
+    "status": "success",
+    "state_snapshot": {}
+  },
+  {
+    "step_id": 9,
+    "timestamp": "2026-04-14T11:53:57.422316",
+    "action": "Generate customer_acquisition table",
+    "input": "500 records",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\raw\\customer_acquisition.csv",
+    "status": "success",
+    "state_snapshot": {}
+  },
+  {
+    "step_id": 10,
+    "timestamp": "2026-04-14T11:53:57.428900",
+    "action": "Generate refunds table",
+    "input": "255 refunds",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\raw\\refunds.csv",
+    "status": "success",
+    "state_snapshot": {}
+  },
+  {
+    "step_id": 11,
+    "timestamp": "2026-04-14T11:53:57.433977",
+    "action": "Generate subscriptions table",
+    "input": "317 subscriptions",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\raw\\subscriptions.csv",
+    "status": "success",
+    "state_snapshot": {}
+  },
+  {
+    "step_id": 12,
+    "timestamp": "2026-04-14T11:53:57.435052",
+    "action": "Data Generation Complete",
+    "input": "All 11 domain tables",
+    "output": "CSVs written to E:\\Analytics Project\\PROJNEW\\data\\raw",
+    "status": "success",
+    "state_snapshot": {
+      "tables": [
+        "products",
+        "customers",
+        "orders",
+        "order_items",
+        "support_tickets",
+        "bug_reports",
+        "website_logs",
+        "ad_campaigns",
+        "customer_acquisition",
+        "refunds",
+        "subscriptions"
+      ]
+    }
+  },
+  {
+    "step_id": 13,
+    "timestamp": "2026-04-14T11:54:28.793012",
+    "action": "Load raw_products into DuckDB",
+    "input": "E:\\Analytics Project\\PROJNEW\\data\\raw\\products.csv",
+    "output": "Table raw_products created \u2014 80 rows",
+    "status": "success",
+    "state_snapshot": {
+      "table": "raw_products",
+      "row_count": 80
+    }
+  },
+  {
+    "step_id": 14,
+    "timestamp": "2026-04-14T11:54:28.834943",
+    "action": "Load raw_customers into DuckDB",
+    "input": "E:\\Analytics Project\\PROJNEW\\data\\raw\\customers.csv",
+    "output": "Table raw_customers created \u2014 500 rows",
+    "status": "success",
+    "state_snapshot": {
+      "table": "raw_customers",
+      "row_count": 500
+    }
+  },
+  {
+    "step_id": 15,
+    "timestamp": "2026-04-14T11:54:28.938651",
+    "action": "Load raw_orders into DuckDB",
+    "input": "E:\\Analytics Project\\PROJNEW\\data\\raw\\orders.csv",
+    "output": "Table raw_orders created \u2014 1446 rows",
+    "status": "success",
+    "state_snapshot": {
+      "table": "raw_orders",
+      "row_count": 1446
+    }
+  },
+  {
+    "step_id": 16,
+    "timestamp": "2026-04-14T11:54:28.961726",
+    "action": "Load raw_order_items into DuckDB",
+    "input": "E:\\Analytics Project\\PROJNEW\\data\\raw\\order_items.csv",
+    "output": "Table raw_order_items created \u2014 4343 rows",
+    "status": "success",
+    "state_snapshot": {
+      "table": "raw_order_items",
+      "row_count": 4343
+    }
+  },
+  {
+    "step_id": 17,
+    "timestamp": "2026-04-14T11:54:29.007513",
+    "action": "Load raw_support_tickets into DuckDB",
+    "input": "E:\\Analytics Project\\PROJNEW\\data\\raw\\support_tickets.csv",
+    "output": "Table raw_support_tickets created \u2014 548 rows",
+    "status": "success",
+    "state_snapshot": {
+      "table": "raw_support_tickets",
+      "row_count": 548
+    }
+  },
+  {
+    "step_id": 18,
+    "timestamp": "2026-04-14T11:54:29.023230",
+    "action": "Load raw_bug_reports into DuckDB",
+    "input": "E:\\Analytics Project\\PROJNEW\\data\\raw\\bug_reports.csv",
+    "output": "Table raw_bug_reports created \u2014 114 rows",
+    "status": "success",
+    "state_snapshot": {
+      "table": "raw_bug_reports",
+      "row_count": 114
+    }
+  },
+  {
+    "step_id": 19,
+    "timestamp": "2026-04-14T11:54:29.103633",
+    "action": "Load raw_website_logs into DuckDB",
+    "input": "E:\\Analytics Project\\PROJNEW\\data\\raw\\website_logs.csv",
+    "output": "Table raw_website_logs created \u2014 15868 rows",
+    "status": "success",
+    "state_snapshot": {
+      "table": "raw_website_logs",
+      "row_count": 15868
+    }
+  },
+  {
+    "step_id": 20,
+    "timestamp": "2026-04-14T11:54:29.114735",
+    "action": "Load raw_ad_campaigns into DuckDB",
+    "input": "E:\\Analytics Project\\PROJNEW\\data\\raw\\ad_campaigns.csv",
+    "output": "Table raw_ad_campaigns created \u2014 40 rows",
+    "status": "success",
+    "state_snapshot": {
+      "table": "raw_ad_campaigns",
+      "row_count": 40
+    }
+  },
+  {
+    "step_id": 21,
+    "timestamp": "2026-04-14T11:54:29.154622",
+    "action": "Load raw_customer_acquisition into DuckDB",
+    "input": "E:\\Analytics Project\\PROJNEW\\data\\raw\\customer_acquisition.csv",
+    "output": "Table raw_customer_acquisition created \u2014 500 rows",
+    "status": "success",
+    "state_snapshot": {
+      "table": "raw_customer_acquisition",
+      "row_count": 500
+    }
+  },
+  {
+    "step_id": 22,
+    "timestamp": "2026-04-14T11:54:29.180774",
+    "action": "Load raw_refunds into DuckDB",
+    "input": "E:\\Analytics Project\\PROJNEW\\data\\raw\\refunds.csv",
+    "output": "Table raw_refunds created \u2014 255 rows",
+    "status": "success",
+    "state_snapshot": {
+      "table": "raw_refunds",
+      "row_count": 255
+    }
+  },
+  {
+    "step_id": 23,
+    "timestamp": "2026-04-14T11:54:29.210828",
+    "action": "Load raw_subscriptions into DuckDB",
+    "input": "E:\\Analytics Project\\PROJNEW\\data\\raw\\subscriptions.csv",
+    "output": "Table raw_subscriptions created \u2014 317 rows",
+    "status": "success",
+    "state_snapshot": {
+      "table": "raw_subscriptions",
+      "row_count": 317
+    }
+  },
+  {
+    "step_id": 24,
+    "timestamp": "2026-04-14T11:54:29.216892",
+    "action": "DuckDB load complete",
+    "input": "11 raw CSVs",
+    "output": "11 tables in DB: ['raw_ad_campaigns', 'raw_bug_reports', 'raw_customer_acquisition', 'raw_customers', 'raw_order_items', 'raw_orders', 'raw_products', 'raw_refunds', 'raw_subscriptions', 'raw_support_tickets', 'raw_website_logs']",
+    "status": "success",
+    "state_snapshot": {
+      "db_path": "E:\\Analytics Project\\PROJNEW\\clv_db.duckdb"
+    }
+  },
+  {
+    "step_id": 25,
+    "timestamp": "2026-04-14T11:59:23.817888",
+    "action": "Load churn_analysis_table",
+    "input": "DuckDB: E:\\Analytics Project\\PROJNEW\\clv_db.duckdb",
+    "output": "500 rows, 21 columns",
+    "status": "success",
+    "state_snapshot": {
+      "shape": [
+        500,
+        21
+      ]
+    }
+  },
+  {
+    "step_id": 26,
+    "timestamp": "2026-04-14T11:59:23.841824",
+    "action": "Feature engineering",
+    "input": "19 features",
+    "output": "X shape: (500, 19)",
+    "status": "success",
+    "state_snapshot": {
+      "features": [
+        "order_count",
+        "total_spent",
+        "avg_order_value",
+        "lifespan_days",
+        "days_since_last_order",
+        "refund_ratio",
+        "ticket_count",
+        "login_errors",
+        "cart_adds",
+        "total_sessions",
+        "checkout_rate",
+        "monthly_fee",
+        "revenue_per_session",
+        "ticket_per_order",
+        "login_error_rate",
+        "days_per_order",
+        "country_enc",
+        "age_group_enc",
+        "plan_type_enc"
+      ]
+    }
+  },
+  {
+    "step_id": 27,
+    "timestamp": "2026-04-14T11:59:23.849561",
+    "action": "Train/test split",
+    "input": "80/20 stratified",
+    "output": "Train=400, Test=100",
+    "status": "success",
+    "state_snapshot": {}
+  },
+  {
+    "step_id": 28,
+    "timestamp": "2026-04-14T11:59:24.263455",
+    "action": "Train XGBoost model",
+    "input": "Features: 19",
+    "output": "ROC-AUC=0.7839, Accuracy=0.6900",
+    "status": "success",
+    "state_snapshot": {
+      "auc": 0.783868092691622,
+      "model": "XGBoost"
+    }
+  },
+  {
+    "step_id": 29,
+    "timestamp": "2026-04-14T11:59:24.298953",
+    "action": "Score all customers \u2192 Gold Layer",
+    "input": "Full dataset",
+    "output": "500 rows \u2192 E:\\Analytics Project\\PROJNEW\\data\\gold\\gold_customer_scores.csv",
+    "status": "success",
+    "state_snapshot": {
+      "gold_path": "E:\\Analytics Project\\PROJNEW\\data\\gold\\gold_customer_scores.csv",
+      "avg_churn_prob": 0.6570609211921692
+    }
+  },
+  {
+    "step_id": 30,
+    "timestamp": "2026-04-14T11:59:24.311578",
+    "action": "Export feature importance",
+    "input": "XGBoost model",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\gold\\feature_importance.csv",
+    "status": "success",
+    "state_snapshot": {}
+  },
+  {
+    "step_id": 31,
+    "timestamp": "2026-04-14T11:59:24.314970",
+    "action": "Export model metrics",
+    "input": "metrics dict",
+    "output": "Written to E:\\Analytics Project\\PROJNEW\\data\\gold\\model_metrics.json",
+    "status": "success",
+    "state_snapshot": {}
+  }
+]
