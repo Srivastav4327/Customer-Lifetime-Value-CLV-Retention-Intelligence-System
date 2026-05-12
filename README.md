@@ -1,10 +1,10 @@
-# 📊 Customer Lifetime Value (CLV) & Retention Intelligence System
+#  Customer Lifetime Value (CLV) & Retention Intelligence System
 
 > **Portfolio-grade end-to-end analytics project** demonstrating advanced SQL, dbt Core, XGBoost churn prediction, and BI-ready dashboard outputs.
 
 ---
 
-## 🎯 Problem Statement
+##  Problem Statement
 
 Businesses lose revenue not only by failing to acquire customers, but by failing to **retain** them. This project answers three core business questions:
 
@@ -14,7 +14,7 @@ Businesses lose revenue not only by failing to acquire customers, but by failing
 
 ---
 
-## 🧩 Data Architecture — 11 Tables, 3 Domains
+##  Data Architecture — 11 Tables, 3 Domains
 
 ```
 Commerce Domain          Experience Domain        Marketing & Finance
@@ -70,7 +70,7 @@ Dashboard (dashboard/)   ← index.html (Chart.js, 6 tabs)
 
 ---
 
-## 📊 Analytical Capabilities
+##  Analytical Capabilities
 
 ### 1. Customer Lifetime Value (CLV)
 - **Total revenue, frequency, AOV** per customer
@@ -93,7 +93,7 @@ Dashboard (dashboard/)   ← index.html (Chart.js, 6 tabs)
 
 ---
 
-## 🤖 Top Churn Predictors (Feature Importance)
+##  Top Churn Predictors (Feature Importance)
 
 | Rank | Feature | Importance |
 |------|---------|------------|
@@ -105,7 +105,7 @@ Dashboard (dashboard/)   ← index.html (Chart.js, 6 tabs)
 
 ---
 
-## 🚀 How to Run
+##  How to Run
 
 ```bash
 # 1. Install dependencies
@@ -134,7 +134,7 @@ start dashboard/index.html
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 PROJNEW/
@@ -165,7 +165,7 @@ PROJNEW/
 
 ---
 
-## 💡 Key Business Insights
+##  Key Business Insights
 
 | Insight | Recommendation |
 |---------|----------------|
@@ -177,10 +177,4 @@ PROJNEW/
 
 ---
 
-## 📋 Execution Log
 
-All steps are logged to `logs/execution_log.json` with: step ID, timestamp, action, input, output, status, and state snapshot — enabling full **rollback traceability**.
-
----
-
-*Built as a portfolio demonstration of production-grade data engineering + analytics practices.*
