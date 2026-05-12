@@ -1,8 +1,5 @@
 #  Customer Lifetime Value (CLV) & Retention Intelligence System
 
-> **Portfolio-grade end-to-end analytics project** demonstrating advanced SQL, dbt Core, XGBoost churn prediction, and BI-ready dashboard outputs.
-
----
 
 ##  Problem Statement
 
